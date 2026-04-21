@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Parenting Styles & Child Outcomes | Interactive Slide Deck</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: radial-gradient(circle at 20% 30%, #1a2a3a, #0f1722);
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 32px;
+            margin: 0;
+        }
+
+        /* main presentation container */
+        .presentation {
+            width: 1280px;
+            max-width: 100%;
+            height: 720px;
+            max-height: 90vh;
+            position: relative;
+            border-radius: 2rem;
+            box-shadow: 0 30px 50px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.1);
+            background: #f7fafc;
+            overflow: hidden;
+        }
+
+        /* carousel viewport */
+        .carousel-viewport {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            position: relative;
+            border-radius: 1.8rem;
+        }
+
+        .slides-track {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.5s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            will-change: transform;
+        }
+
+        .slide {
+            flex: 0 0 100%;
+            height: 100%;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            background: #f7fafc;
+            position: relative;
+        }
+
+        .slide::-webkit-scrollbar {
+            width: 6px;
+        }
+        .slide::-webkit-scrollbar-track {
+            background: #e2e8f0;
+            border-radius: 8px;
+        }
+        .slide::-webkit-scrollbar-thumb {
+            background: #2c7a7b;
+            border-radius: 8px;
+        }
+
+        /* enhanced animations */
+        .slide .content > * {
+            animation: fadeUp 0.55s ease-out forwards;
+            opacity: 0;
+        }
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* navigation buttons */
+        .nav-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(26, 54, 93, 0.8);
+            backdrop-filter: blur(8px);
+            border: none;
+            width: 48px;
+            height: 48px;
+            border-radius: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            color: white;
+            cursor: pointer;
+            z-index: 20;
+            transition: all 0.25s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        .nav-btn:hover {
+            background: #2c7a7b;
+            transform: translateY(-50%) scale(1.05);
+        }
+        .nav-btn.prev {
+            left: 20px;
+        }
+        .nav-btn.next {
+            right: 20px;
+        }
+
+        /* dots indicator */
+        .dots-container {
+            position: absolute;
+            bottom: 20px;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            z-index: 20;
+        }
+        .dot {
+            width: 10px;
+            height: 10px;
+            background: #cbd5e0;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            padding: 0;
+        }
+        .dot.active {
+            background: #2c7a7b;
+            width: 28px;
+            border-radius: 12px;
+        }
+        .dot:hover {
+            background: #1a365d;
+            transform: scale(1.2);
+        }
+
+        /* slide counter */
+        .slide-counter {
+            position: absolute;
+            top: 20px;
+            right: 24px;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(8px);
+            padding: 6px 14px;
+            border-radius: 40px;
+            font-size: 14px;
+            font-weight: 600;
+            color: white;
+            letter-spacing: 0.5px;
+            z-index: 20;
+            font-family: monospace;
+        }
+
+        /* ===== REUSABLE COMPONENTS ===== */
+        .header {
+            background-color: #1a365d;
+            color: white;
+            padding: 24px 40px;
+            font-size: 36px;
+            font-weight: 700;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .content {
+            padding: 40px 48px;
+            flex: 1;
+        }
+        .concept-grid {
+            display: flex;
+            gap: 32px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .concept-card {
+            background: white;
+            border-radius: 28px;
+            padding: 32px 24px;
+            flex: 1;
+            min-width: 200px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            border-top: 6px solid #2c7a7b;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .concept-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 30px rgba(0,0,0,0.1);
+        }
+        .concept-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+        .concept-title {
+            font-size: 28px;
+            font-weight: 800;
+            color: #1a365d;
+            margin-bottom: 12px;
+        }
+        .banner {
+            background-color: #2c7a7b;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            font-size: 20px;
+            font-weight: 600;
+            width: 100%;
+        }
+        .stat-badge {
+            background: #e6fffa;
+            color: #234e52;
+            padding: 12px 20px;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 18px;
+            display: inline-block;
+        }
+
+        /* matrix grid */
+        .matrix-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-top: 10px;
+        }
+        .quadrant {
+            background: white;
+            border-radius: 24px;
+            padding: 24px 16px;
+            text-align: center;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+            transition: all 0.2s;
+        }
+        .q-title {
+            font-size: 32px;
+            font-weight: 800;
+            color: #1a365d;
+        }
+
+        /* scale deep dive */
+        .scale-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 40px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+        .weight {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-weight: bold;
+            font-size: 24px;
+            background: #cbd5e0;
+            color: #1a202c;
+            transition: all 0.3s;
+        }
+        .deep-dive-outcome {
+            background: #1a365d;
+            color: white;
+            padding: 18px 32px;
+            border-radius: 60px;
+            font-size: 26px;
+            font-weight: bold;
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        @media (max-width: 1000px) {
+            .presentation { max-height: 85vh; }
+            .header { font-size: 28px; padding: 18px 28px; }
+            .content { padding: 28px 24px; }
+            .concept-title { font-size: 24px; }
+            .q-title { font-size: 26px; }
+            .deep-dive-outcome { font-size: 20px; padding: 12px 24px; }
+        }
+        @media (max-width: 780px) {
+            .concept-grid { flex-direction: column; }
+            .matrix-grid { grid-template-columns: 1fr; }
+            .scale-container { gap: 20px; }
+            .weight { width: 130px; height: 130px; font-size: 18px; }
+        }
+
+        button {
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+        .stats-list {
+            text-align: left;
+            margin-top: 20px;
+            background: #edf2f7;
+            padding: 20px;
+            border-radius: 28px;
+        }
+        .stats-list li {
+            font-size: 18px;
+            margin-bottom: 10px;
+            list-style-type: none;
+            padding-left: 28px;
+            position: relative;
+        }
+        .stats-list li::before {
+            content: "📊";
+            position: absolute;
+            left: 0;
+        }
+    </style>
+</head>
+<body>
+<div class="presentation">
+    <div class="carousel-viewport">
+        <div class="slides-track" id="slidesTrack">
+            <!-- SLIDE 1 : TITLE (enhanced) -->
+            <div class="slide">
+                <div class="content" style="background: linear-gradient(135deg, #F7FAFC 0%, #E2E8F0 100%); display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; height: 100%;">
+                    <div class="concept-icon" style="font-size: 100px; animation: fadeUp 0.6s;">🌿🧠</div>
+                    <div style="font-size: 72px; font-weight: 800; color: #1A365D; margin: 20px 0;">Parenting Styles &<br>Child Outcomes</div>
+                    <div style="font-size: 28px; color: #2C7A7B; font-weight: 500;">Emotional & Behavioral Development</div>
+                    <div style="margin-top: 50px; font-size: 20px; color: #4A5568; border-top: 2px solid #2C7A7B; padding-top: 24px; width: 70%;">Based on research by <strong>Olutunji Adetunji Olaoye</strong> & contemporary developmental psychology</div>
+                </div>
+            </div>
+            <!-- SLIDE 2 : Critical Stage + stats -->
+            <div class="slide">
+                <div class="header">The Critical Window: Early Childhood<span style="font-size: 18px;">02 / 10</span></div>
+                <div class="content">
+                    <div class="concept-grid">
+                        <div class="concept-card"><div class="concept-icon">🧠⚡</div><div class="concept-title">90% Brain Growth</div><div class="concept-desc">By age 5, 90% of brain development occurs. Parenting shapes neural pathways for resilience.</div></div>
+                        <div class="concept-card"><div class="concept-icon">💞</div><div class="concept-title">Emotional Blueprint</div><div class="concept-desc">Attachment patterns formed in first years predict lifelong relationship quality.</div></div>
+                        <div class="concept-card"><div class="concept-icon">📈</div><div class="concept-title">Long-term Trajectory</div><div class="concept-desc">Early parenting style influences academic success, mental health, and social competence into adulthood.</div></div>
+                    </div>
+                    <div class="stats-list" style="margin-top: 32px;">
+                        <li>Children with secure attachment have 67% higher emotional regulation scores.</li>
+                        <li>Adverse parenting patterns correlate with 3x higher risk of adolescent anxiety disorders.</li>
+                    </div>
+                </div>
+            </div>
+            <!-- SLIDE 3 : MATRIX (enhanced) -->
+            <div class="slide">
+                <div class="header" style="justify-content: center;">How Parenting Shapes Development</div>
+                <div class="content">
+                    <div class="matrix-grid">
+                        <div class="quadrant"><div class="q-icon">✅🏆</div><div class="q-title">Authoritative</div><div style="font-size: 18px;">High Warmth + High Control</div><div class="stat-badge" style="margin: 12px 0;">Optimal Outcomes</div><div>Self-esteem, empathy, academic excellence, low depression risk</div></div>
+                        <div class="quadrant"><div class="q-icon">⚠️📉</div><div class="q-title">Authoritarian</div><div style="font-size: 18px;">Low Warmth + High Control</div><div class="stat-badge" style="margin: 12px 0; background:#fed7d7;">High Anxiety</div><div>Obedience-focused, lower social competence, higher aggression</div></div>
+                        <div class="quadrant"><div class="q-icon">🟡🌀</div><div class="q-title">Permissive</div><div style="font-size: 18px;">High Warmth + Low Control</div><div class="stat-badge" style="margin: 12px 0; background:#feebc8;">Impulsivity Risk</div><div>Poor self-discipline, entitlement, risk-taking behaviors</div></div>
+                        <div class="quadrant"><div class="q-icon">❌💔</div><div class="q-title">Neglectful</div><div style="font-size: 18px;">Low Warmth + Low Control</div><div class="stat-badge" style="margin: 12px 0; background:#e2e8f0;">Most Harmful</div><div>Emotional withdrawal, attachment disorders, academic failure</div></div>
+                    </div>
+                </div>
+                <div class="banner">📌 Meta-analysis of 143 studies: Authoritative parenting consistently yields the healthiest child development (Pinquart & Kauser, 2018).</div>
+            </div>
+            <!-- SLIDE 4 : AUTHORITATIVE deep dive + stats -->
+            <div class="slide">
+                <div class="header">Authoritative: Balanced & Responsive</div>
+                <div class="content" style="text-align: center;">
+                    <div class="scale-container"><div class="weight" style="background:#2C7A7B; color:white;">🔥 High Warmth</div><span style="font-size:48px;">+</span><div class="weight" style="background:#2C7A7B; color:white;">⚖️ High Control</div></div>
+                    <div class="concept-title">🧡 Support + Structure = Thriving</div>
+                    <div class="stats-list" style="background:#e6fffa; text-align:left;">
+                        <li>📚 87% of authoritative-parented children show high academic motivation</li>
+                        <li>💪 Lower rates of depression (40% reduction compared to authoritarian homes)</li>
+                        <li>🤝 Strong peer relationships and emotional intelligence</li>
+                    </div>
+                    <div class="deep-dive-outcome" style="background:#276749;">Outcome: Secure attachment, resilience, and self-regulation mastery</div>
+                </div>
+            </div>
+            <!-- SLIDE 5 : AUTHORITARIAN -->
+            <div class="slide">
+                <div class="header">Authoritarian: Strict Control, Low Affection</div>
+                <div class="content" style="text-align: center;">
+                    <div class="scale-container"><div class="weight" style="background:#A0AEC0;">❄️ Low Warmth</div><span style="font-size:48px;">+</span><div class="weight" style="background:#1A365D; color:white;">🔒 High Control</div></div>
+                    <div class="concept-title">⚠️ Obedience without explanation</div>
+                    <div class="stats-list" style="background:#fff5f5;">
+                        <li>📉 2.3x higher risk of internalizing disorders (anxiety, depression)</li>
+                        <li>😤 Poorer social problem-solving & higher defiance outside home</li>
+                        <li>🎓 Academic success driven by fear, not intrinsic motivation</li>
+                    </div>
+                    <div class="deep-dive-outcome" style="background:#C53030;">Risky: Increased anxiety, lower self-worth, rebellious tendencies</div>
+                </div>
+            </div>
+            <!-- SLIDE 6 : PERMISSIVE -->
+            <div class="slide">
+                <div class="header">Permissive: Warm but Without Limits</div>
+                <div class="content" style="text-align: center;">
+                    <div class="scale-container"><div class="weight" style="background:#D69E2E; color:white;">💛 High Warmth</div><span style="font-size:48px;">+</span><div class="weight" style="background:#A0AEC0;">🌀 Low Control</div></div>
+                    <div class="concept-title">🍃 "Friend" rather than parent dynamic</div>
+                    <div class="stats-list" style="background:#ffffe0;">
+                        <li>⚠️ 58% higher rates of externalizing behaviors (impulsivity, aggression)</li>
+                        <li>📱 Higher screen addiction & poor frustration tolerance</li>
+                        <li>🏫 Lower academic achievement due to lack of structure</li>
+                    </div>
+                    <div class="deep-dive-outcome" style="background:#B7791F;">Result: Poor self-discipline, entitlement, risk-taking</div>
+                </div>
+            </div>
+            <!-- SLIDE 7 : NEGLECTFUL -->
+            <div class="slide">
+                <div class="header">Neglectful: The Absence of Care</div>
+                <div class="content" style="text-align: center;">
+                    <div class="scale-container"><div class="weight" style="background:#718096; opacity:0.6;">🌫️ Low Warmth</div><span style="font-size:48px;">+</span><div class="weight" style="background:#718096; opacity:0.6;">📉 Low Control</div></div>
+                    <div class="concept-title">🚫 Emotional & physical disengagement</div>
+                    <div class="stats-list" style="background:#edf2f7;">
+                        <li>💔 Highest risk for reactive attachment disorder & depression</li>
+                        <li>📉 70% higher probability of academic dropout</li>
+                        <li>🔄 Intergenerational cycle: neglected children often become neglectful parents</li>
+                    </div>
+                    <div class="deep-dive-outcome" style="background:#4A5568;">Most harmful: Emotional dysregulation, low resilience, behavioral issues</div>
+                </div>
+            </div>
+            <!-- SLIDE 8 : Theoretical Frameworks (enhanced) -->
+            <div class="slide">
+                <div class="header">Three Theoretical Pillars</div>
+                <div class="content">
+                    <div class="concept-grid">
+                        <div class="concept-card"><div class="concept-icon">📖</div><div class="concept-title">Baumrind (1967)</div><div class="concept-desc">Parenting styles taxonomy: responsiveness & demandingness. Later expanded by Maccoby & Martin.</div></div>
+                        <div class="concept-card"><div class="concept-icon">🤱</div><div class="concept-title">Bowlby (Attachment)</div><div class="concept-desc">Internal working models shape trust, emotional security, and future relationships.</div></div>
+                        <div class="concept-card"><div class="concept-icon">🎭</div><div class="concept-title">Bandura (Social Learning)</div><div class="concept-desc">Children model parental behavior – aggression, empathy, and conflict resolution are learned.</div></div>
+                    </div>
+                    <div class="stat-badge" style="margin-top: 30px; display: block; text-align:center;">Modern neuroscience confirms: parental warmth buffers stress responses in children.</div>
+                </div>
+            </div>
+            <!-- SLIDE 9 : Cultural & Socioeconomic Context -->
+            <div class="slide">
+                <div class="header">Culture & Context Matter</div>
+                <div class="content">
+                    <div style="display: flex; gap: 30px; flex-wrap: wrap;">
+                        <div style="flex:1; background:white; border-radius: 28px; padding: 28px;">
+                            <div style="font-size: 60px;">🌍</div>
+                            <div class="concept-title" style="font-size: 24px;">Cultural Variation</div>
+                            <p style="font-size: 18px;">In collectivist cultures (e.g., East Asia, Africa), authoritarian traits may correlate with academic success when paired with family cohesion. However, low warmth remains detrimental.</p>
+                        </div>
+                        <div style="flex:1; background:white; border-radius: 28px; padding: 28px;">
+                            <div style="font-size: 60px;">💰</div>
+                            <div class="concept-title" style="font-size: 24px;">Socioeconomic Strain</div>
+                            <p style="font-size: 18px;">Economic pressure increases parental stress, reducing warmth & consistent discipline. Intervention programs can break negative cycles.</p>
+                        </div>
+                    </div>
+                    <div class="banner" style="position: relative; margin-top: 25px;">✨ Culturally sensitive authoritative practices: high expectations + emotional support across diverse backgrounds.</div>
+                </div>
+            </div>
+            <!-- SLIDE 10 : Recommendations & Pathways -->
+            <div class="slide">
+                <div class="header">Actionable Pathways Forward</div>
+                <div class="content">
+                    <div class="concept-grid">
+                        <div class="concept-card"><div class="concept-icon">🏠</div><div class="concept-title">For Parents</div><div>• Practice active listening & validate emotions<br>• Set clear, age-appropriate boundaries<br>• Use positive discipline & natural consequences</div></div>
+                        <div class="concept-card"><div class="concept-icon">🏫</div><div class="concept-title">For Schools</div><div>• Implement SEL curricula (social-emotional learning)<br>• Parent-teacher partnerships & workshops<br>• Early identification of at-risk family dynamics</div></div>
+                        <div class="concept-card"><div class="concept-icon">🏛️</div><div class="concept-title">Policy & Community</div><div>• Fund evidence-based parenting programs (Triple P, Incredible Years)<br>• Expand mental health support & paid parental leave<br>• Reduce poverty to alleviate caregiving stress</div></div>
+                    </div>
+                    <div class="deep-dive-outcome" style="margin-top: 24px; background:#2C7A7B;">🌟 Authoritative parenting is teachable: Small changes yield lifelong benefits for children.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <button class="nav-btn prev" id="prevBtn">‹</button>
+    <button class="nav-btn next" id="nextBtn">›</button>
+    <div class="dots-container" id="dotsContainer"></div>
+    <div class="slide-counter" id="slideCounter">1 / 10</div>
+</div>
+
+<script>
+    (function() {
+        const track = document.getElementById('slidesTrack');
+        const slides = Array.from(document.querySelectorAll('.slide'));
+        const totalSlides = slides.length;
+        let currentIndex = 0;
+        let isTransitioning = false;
+
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const dotsContainer = document.getElementById('dotsContainer');
+        const counterSpan = document.getElementById('slideCounter');
+
+        // Create dots
+        function createDots() {
+            dotsContainer.innerHTML = '';
+            for (let i = 0; i < totalSlides; i++) {
+                const dot = document.createElement('button');
+                dot.classList.add('dot');
+                if (i === currentIndex) dot.classList.add('active');
+                dot.setAttribute('data-index', i);
+                dot.addEventListener('click', () => {
+                    if (!isTransitioning && i !== currentIndex) {
+                        goToSlide(i);
+                    }
+                });
+                dotsContainer.appendChild(dot);
+            }
+        }
+
+        function updateDots() {
+            const dots = document.querySelectorAll('.dot');
+            dots.forEach((dot, idx) => {
+                if (idx === currentIndex) dot.classList.add('active');
+                else dot.classList.remove('active');
+            });
+        }
+
+        function updateCounter() {
+            counterSpan.innerText = `${currentIndex + 1} / ${totalSlides}`;
+        }
+
+        function goToSlide(index, animate = true) {
+            if (isTransitioning) return;
+            if (index < 0) index = 0;
+            if (index >= totalSlides) index = totalSlides - 1;
+            if (index === currentIndex) return;
+            
+            isTransitioning = true;
+            currentIndex = index;
+            const offset = -currentIndex * 100;
+            track.style.transform = `translateX(${offset}%)`;
+            
+            // add small delay to allow transition to finish
+            setTimeout(() => {
+                isTransitioning = false;
+            }, 500);
+            
+            updateDots();
+            updateCounter();
+            // re-trigger content animations on visible slide (add tiny class reset for inner elements)
+            const activeSlide = slides[currentIndex];
+            const animatedItems = activeSlide.querySelectorAll('.content > *');
+            animatedItems.forEach(el => {
+                el.style.animation = 'none';
+                setTimeout(() => { el.style.animation = ''; }, 10);
+            });
+        }
+
+        function nextSlide() {
+            if (isTransitioning) return;
+            if (currentIndex + 1 < totalSlides) {
+                goToSlide(currentIndex + 1);
+            } else {
+                // optional bounce effect or loop? we just stay but nice ripple
+                if (currentIndex === totalSlides-1) return;
+                goToSlide(currentIndex + 1);
+            }
+        }
+
+        function prevSlide() {
+            if (isTransitioning) return;
+            if (currentIndex - 1 >= 0) {
+                goToSlide(currentIndex - 1);
+            }
+        }
+
+        // keyboard navigation
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                nextSlide();
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                prevSlide();
+            }
+        });
+
+        // touch swipe support (simple)
+        let touchStartX = 0;
+        let touchEndX = 0;
+        const viewport = document.querySelector('.carousel-viewport');
+        viewport.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        });
+        viewport.addEventListener('touchend', (e) => {
+            touchEndX = e.changedTouches[0].screenX;
+            const diff = touchEndX - touchStartX;
+            if (Math.abs(diff) > 50) {
+                if (diff > 0) prevSlide();
+                else nextSlide();
+            }
+        });
+
+        // Buttons event
+        prevBtn.addEventListener('click', prevSlide);
+        nextBtn.addEventListener('click', nextSlide);
+        
+        // initial setup
+        createDots();
+        updateCounter();
+        track.style.transform = `translateX(0%)`;
+        
+        // ensure first slide animations play nicely
+        setTimeout(() => {
+            const firstSlide = slides[0];
+            const elements = firstSlide.querySelectorAll('.content > *');
+            elements.forEach(el => el.style.animation = '');
+        }, 100);
+        
+        // hover effects: disable transition during resize? not needed
+        window.addEventListener('resize', () => {
+            // re-align transform after resize to avoid misplacement
+            if (!isTransitioning) {
+                const offset = -currentIndex * 100;
+                track.style.transform = `translateX(${offset}%)`;
+            }
+        });
+    })();
+</script>
+</body>
+</html>
